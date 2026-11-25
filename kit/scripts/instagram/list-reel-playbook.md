@@ -1,8 +1,8 @@
 # AI Tools list reel playbook (Instagram)
 
-One run makes **one** Instagram reel for @incbusiness.official: the tools of one AI Tools category on incbusiness.in (at most 12, 6 a column, big names and links), each with its website link, on a single screen. A category with more than 12 tools is split evenly into parts (20 tools = Part 1 and Part 2), each its own reel. **Music only, no voice, no Higgsfield.** The list stays still for 16 seconds while the background changes behind it, so people can read and save it. Its cover is a 3D cover (big 3D number, small 3D prop, short title).
+One run makes **one** Instagram reel for @incbusiness.official: the tools of one AI Tools category on incbusiness.in (at most 12, 6 a column, big names and links), each with its website link, on a single screen. A category with more than 12 tools is split into uneven parts by the kit (20 tools = 12 + 8, 11 + 9, 9 + 11 or 8 + 12), each its own reel, so the number on the cover changes from reel to reel. Always use the tools `fetch` gives; never change how many. **Music only, no voice, no Higgsfield.** The list stays still for 16 seconds while the background changes behind it, so people can read and save it. Its cover is a 3D cover (big 3D number, small 3D prop, short title).
 
-Two reels a day: **12:00 PM** and **6:00 PM IST**. The routine runs an hour before each slot.
+Three reels a week: **Tuesday, Thursday and Saturday, 6:00 PM IST**. The routine runs an hour before (5:00 PM).
 
 The kit is in the checked-out repository (running it is expected and allowed): `KIT=/home/user/incbusiness-ig-assets/kit/scripts/instagram`. Run it with `python3.13`. Never modify, commit or push the repository.
 
@@ -25,10 +25,10 @@ If `fetch` says there are too few tools, run `pick <date> <slot> 1` (then 2, 3..
 
 ## 3. The reel
 
-**Make the 3D cover first (section 4), then build the reel.** The reel opens on the cover as its hook and, in the first second, breaks into the list with one of 10 hooks (shatter, glitch, slice, punch, rip, pixel, flip, doors, fly, melt), picked by the music seed so noon and evening always differ. The builder uses `WORK/out/cover.jpg` for that, so it must exist and be the final 3D cover before you start the build. Never start the build before the cover is done.
+**Make the 3D cover first (section 4), then build the reel.** The reel opens on the cover as its hook and, in the first second, breaks into the list with one of 10 hooks (shatter, glitch, slice, punch, rip, pixel, flip, doors, fly, melt), picked by the music seed. The builder uses `WORK/out/cover.jpg` for that, so it must exist and be the final 3D cover before you start the build. Never start the build before the cover is done.
 
 
-Add `"music_seed": <date digits><0 for noon, 1 for evening>` to `WORK/list.json` (e.g. `202611190`), so every reel has its own tune. Then:
+Run `python3.13 $KIT/list_reel_data.py seed <date> <noon|evening>` and add the number it prints to `WORK/list.json` as `"music_seed": <number>`, so every reel has its own tune and hook. Then:
 
 ```
 pip install playwright imageio imageio-ffmpeg numpy pillow     (skip if python3.13 already has them)

@@ -1,11 +1,13 @@
 """Data for the AI Tools list reel (docs/list-reel-playbook.md): which category today, and its tools from the live site.
 
-    python3 list_reel_data.py pick YYYY-MM-DD noon|evening [SKIP]   # prints "SLUG PART PARTS" for this slot (2 reels a day, rotating);
+    python3 list_reel_data.py pick YYYY-MM-DD noon|evening [SKIP]   # prints "SLUG PART PARTS" for this slot (Tue, Thu, Sat, rotating);
                                                                     # SKIP=1,2.. takes the next ones in the rotation
+    python3 list_reel_data.py seed YYYY-MM-DD noon|evening   # music_seed for WORK/list.json
     python3 list_reel_data.py fetch SLUG WORK PART           # WORK/list.json + WORK/src/<icon>.png for that part, from https://incbusiness.in
 
 A reel shows at most 12 tools (6 a column) so names and links stay big. A category with more tools is split
-evenly into parts (20 tools = Part 1 and Part 2 of 10 each); categories with fewer than 6 tools are skipped.
+into uneven parts so the count changes from reel to reel (20 tools = 12 + 8, 11 + 9, 9 + 11 or 8 + 12, never
+10 + 10; see sizes()); categories with fewer than 6 tools are skipped.
     python3 list_reel_data.py cover YYYY-MM-DD noon|evening WORK   # WORK/cover.json: colour world, layout, number and 3D prop set;
                                                                    # you only write its "lines" (the title), see the playbook
 
@@ -16,8 +18,12 @@ import datetime, html, json, pathlib, re, sys, urllib.request
 
 SITE = 'https://incbusiness.in'
 UA = {'User-Agent': 'Mozilla/5.0 (Macintosh; incbusiness reel kit)'}   # the server refuses requests without a browser-like agent
-START = datetime.date(2026, 11, 19)
-SLOTS = {'noon': 0, 'evening': 1}
+# 3 reels a week since 26 Nov 2026 (before: 2 a day). FIRST is the rotation position of the reel on START:
+# Design Part 1, as the last reel that went out was Social Media Part 2 (23 Nov, noon).
+START = datetime.date(2026, 11, 26)
+FIRST = 10
+DAYS = (1, 3, 5)   # Tue, Thu, Sat (Monday = 0)
+SLOTS = ('noon', 'evening')   # one reel a reel day: both slots give the same one (a second reel that day: SKIP)
 # rotation order (the category list on the site, marketing first); new categories on the site are added at the end
 ORDER = ('marketing sales e-commerce email seo social-media design logo-branding video-editing voice-audio writing customer-support '
          'hr-hiring finance-accounting productivity meetings-notes coding website-builders research presentations chatbots image-generation '
@@ -38,20 +44,33 @@ def categories():
     return [c for c in ORDER if c in live] + [c for c in live if c not in ORDER]
 
 
-SHIFT = 1   # Marketing Part 1 went out early (19 Nov, 2:15 AM), so the rotation moved one step forward
-
-
 def index(day, slot):
-    return (datetime.date.fromisoformat(day) - START).days * 2 + SLOTS[slot] + SHIFT
+    """Rotation position: one step per reel day (a day that isn't one takes the reel of the next reel day)."""
+    if slot not in SLOTS:
+        sys.exit('slot: noon or evening')
+    def count(d):   # reel days before d
+        n = (d - datetime.date(2026, 1, 5)).days   # a Monday
+        return n // 7 * len(DAYS) + sum(x < n % 7 for x in DAYS)
+    return FIRST + count(datetime.date.fromisoformat(day)) - count(START)
 
 
 MAX, MIN = 12, 6
 
 
-def split(n):
-    """Number of parts and tools per part for a category of n tools."""
+def sizes(slug, n):
+    """Tools in each part of a category of n tools. Two parts are split unevenly, avoiding 10 (the old look), and the
+    split depends only on the category and n, so Part 1 and Part 2 always fit together."""
     parts = -(-n // MAX)
-    return parts, -(-n // parts)
+    if parts != 2:
+        q, r = divmod(n, parts)
+        return [q + (i < r) for i in range(parts)]
+    pairs = [(a, n - a) for a in range(MIN, MAX + 1) if MIN <= n - a <= MAX]
+    for ok in (lambda p: 10 not in p and min(p) >= 8 and p[0] != p[1], lambda p: 10 not in p and min(p) > MIN, lambda p: 10 not in p, lambda p: True):
+        good = [p for p in pairs if ok(p)]
+        if good:
+            break
+    k = ORDER.index(slug) if slug in ORDER else sum(map(ord, slug))
+    return list(good[(k * 5 + k // 4) % len(good)])
 
 
 def units():
@@ -60,7 +79,7 @@ def units():
     for c in categories():
         n = len(re.findall(r'<li class="dir-row"', get(f'{SITE}/ai-tools/{c}')))
         if n >= MIN:
-            parts = split(n)[0]
+            parts = len(sizes(c, n))
             out += [(c, p, parts) for p in range(1, parts + 1)]
     return out
 
@@ -84,6 +103,11 @@ PROP = {'marketing': 'mega', 'sales': 'chart', 'e-commerce': 'cart', 'email': 'e
         'interior-design': 'armchair', 'real-estate': 'house', 'healthcare': 'cross', 'restaurants': 'cup', 'tax-gst': 'coin',
         'cybersecurity': 'shield', 'ai-detection': 'magnifier', 'grammar': 'pencil', 'storytelling': 'books', 'influencer-marketing': 'star',
         'reviews': 'star', 'inventory': 'box'}
+
+
+def seed(day, slot):
+    """music_seed for list.json: the date + the rotation step, so all 6 music styles and 10 hooks come round."""
+    return int(day.replace('-', '') + str(index(day, slot) * 7 % 10))
 
 
 def cover(day, slot, work):
@@ -112,11 +136,12 @@ def fetch(slug, work, part=1):
     b = re.search(r'</h1>\s*<p[^>]*>(.*?)</p>', page, re.S)
     blurb = html.unescape(re.sub('<[^>]+>', '', b.group(1))).strip() if b else ''
     rows = re.findall(r'<a href="(https://incbusiness\.in/ai-tool/[^"]+)">(.*?)</a>\s*</li>', page, re.S)
-    parts, size = split(len(rows))
+    per = sizes(slug, len(rows)) if rows else [0]
+    parts = len(per)
     if not 1 <= part <= parts:
         sys.exit(f'{slug} has {len(rows)} tools: {parts} part(s), no part {part}.')
-    start = (part - 1) * size
-    rows = rows[start:start + size]
+    start = sum(per[:part - 1])
+    rows = rows[start:start + per[part - 1]]
     tools = []
     for url, body in rows:
         nm = re.search(r'<h2>\s*\d+\.\s*(.*?)</h2>', body, re.S)
@@ -159,6 +184,8 @@ def fetch(slug, work, part=1):
 if __name__ == '__main__':
     if len(sys.argv) in (4, 5) and sys.argv[1] == 'pick':
         print(pick(sys.argv[2], sys.argv[3], int(sys.argv[4]) if len(sys.argv) == 5 else 0))
+    elif len(sys.argv) == 4 and sys.argv[1] == 'seed':
+        print(seed(sys.argv[2], sys.argv[3]))
     elif len(sys.argv) == 5 and sys.argv[1] == 'cover':
         cover(sys.argv[2], sys.argv[3], sys.argv[4])
     elif len(sys.argv) in (4, 5) and sys.argv[1] == 'fetch':
