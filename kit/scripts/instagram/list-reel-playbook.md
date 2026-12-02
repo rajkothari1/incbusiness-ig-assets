@@ -1,6 +1,6 @@
 # AI Tools list reel playbook (Instagram)
 
-One run makes **one** Instagram reel for @incbusiness.official: the tools of one AI Tools category on incbusiness.in (at most 12, 6 a column, big names and links), each with its website link, on a single screen. A category with more than 12 tools is split into uneven parts by the kit (20 tools = 12 + 8, 11 + 9, 9 + 11 or 8 + 12), each its own reel, so the number on the cover changes from reel to reel. Always use the tools `fetch` gives; never change how many. **Music only, no voice, no Higgsfield.** The list stays still for 16 seconds while the background changes behind it, so people can read and save it. Its cover is a 3D cover (big 3D number, small 3D prop, short title).
+One run makes **one** Instagram reel for @incbusiness.official: the tools of one AI Tools category on incbusiness.in (at most 13, 7 a column, big names and links), each with its website link, on a single screen. A category with more than 12 tools is split into uneven parts by the kit (20 tools = 13 + 7, 12 + 8, 11 + 9, 9 + 11, 8 + 12 or 7 + 13), each its own reel, so the number on the cover changes from reel to reel. Always use the tools `fetch` gives; never change how many. **Music only, no voice, no Higgsfield.** The list stays still for 16 seconds while the background changes behind it, so people can read and save it. Its cover is a 3D cover (big 3D number, small 3D prop, short title).
 
 Three reels a week: **Tuesday, Thursday and Saturday, 6:00 PM IST**. The routine runs an hour before (5:00 PM).
 
@@ -21,7 +21,7 @@ python3.13 $KIT/list_reel_data.py pick <date> <noon|evening>          # prints "
 python3.13 $KIT/list_reel_data.py fetch <slug> WORK <part>              # WORK/list.json + WORK/src/*.png
 ```
 
-If `fetch` says there are too few tools, run `pick <date> <slot> 1` (then 2, 3...) for the next one in the rotation and fetch that. Open `WORK/list.json` and check: 6 to 12 tools, each with a name and a link that looks like the tool's own site.
+If `fetch` says there are too few tools, run `pick <date> <slot> 1` (then 2, 3...) for the next one in the rotation and fetch that. Open `WORK/list.json` and check: 6 to 13 tools, each with a name and a link that looks like the tool's own site.
 
 ## 3. The reel
 
