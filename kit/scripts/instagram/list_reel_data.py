@@ -5,9 +5,9 @@
     python3 list_reel_data.py seed YYYY-MM-DD noon|evening   # music_seed for WORK/list.json
     python3 list_reel_data.py fetch SLUG WORK PART           # WORK/list.json + WORK/src/<icon>.png for that part, from https://incbusiness.in
 
-A reel shows at most 12 tools (6 a column) so names and links stay big. A category with more tools is split
-into uneven parts so the count changes from reel to reel (20 tools = 12 + 8, 11 + 9, 9 + 11 or 8 + 12, never
-10 + 10; see sizes()); categories with fewer than 6 tools are skipped.
+A reel shows at most 13 tools (7 a column) so names and links stay big. A category with more tools is split
+into uneven parts so the count changes from reel to reel (20 tools = 13 + 7, 12 + 8, 11 + 9, 9 + 11, 8 + 12 or
+7 + 13, never 10 + 10; see sizes()); categories with fewer than 6 tools are skipped.
     python3 list_reel_data.py cover YYYY-MM-DD noon|evening WORK   # WORK/cover.json: colour world, layout, number and 3D prop set;
                                                                    # you only write its "lines" (the title), see the playbook
 
@@ -34,8 +34,15 @@ ORDER = ('marketing sales e-commerce email seo social-media design logo-branding
 
 
 def get(url, binary=False):
-    data = urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=30).read()
-    return data if binary else data.decode('utf-8', 'replace')
+    __import__('time').sleep(.4)   # be gentle: the server rate-limits (429) bursts of requests
+    for attempt in range(4):   # the site sometimes times out once: try again before giving up
+        try:
+            data = urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=40).read()
+            return data if binary else data.decode('utf-8', 'replace')
+        except Exception:
+            if attempt == 3:
+                raise
+            __import__('time').sleep(3 * (attempt + 1))
 
 
 def categories():
@@ -64,8 +71,9 @@ def sizes(slug, n):
     if parts != 2:
         q, r = divmod(n, parts)
         return [q + (i < r) for i in range(parts)]
-    pairs = [(a, n - a) for a in range(MIN, MAX + 1) if MIN <= n - a <= MAX]
-    for ok in (lambda p: 10 not in p and min(p) >= 8 and p[0] != p[1], lambda p: 10 not in p and min(p) > MIN, lambda p: 10 not in p, lambda p: True):
+    TOP = 13   # one part may go up to 13 (7 rows in a column) so counts spread wider: 20 = 13+7 ... 7+13
+    pairs = [(a, n - a) for a in range(MIN, TOP + 1) if MIN <= n - a <= TOP]
+    for ok in (lambda p: 10 not in p and min(p) >= 7 and p[0] != p[1], lambda p: 10 not in p and min(p) > MIN, lambda p: 10 not in p, lambda p: True):
         good = [p for p in pairs if ok(p)]
         if good:
             break
