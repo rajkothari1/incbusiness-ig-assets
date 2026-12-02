@@ -68,7 +68,7 @@ function setup(d) {
   R = d; END = d.END;
   $('title').innerHTML = d.title;
   $('part').textContent = d.part || '';
-  const rows = Math.ceil(d.tools.length / 2), H = rows * 165 + 44;   // at most 6 rows a column, so names and links stay big
+  const rows = Math.ceil(d.tools.length / 2), RH = rows > 6 ? 148 : 165, H = rows * RH + 44;   // 6 rows a column (7 for 13 tools, a bit shorter), names and links stay big
   $('card').style.height = H + 'px'; $('rule').style.height = (H - 50) + 'px';
   $('grid').style.gridTemplateRows = `repeat(${rows}, 1fr)`;
   $('grid').innerHTML = d.tools.map((t, i) => `<div class="row" id="r${i}"><div class="hl"></div><div class="n">${(d.start || 1) + i}</div><img src="src/${t.icon}.png" alt=""><div class="t"><div class="nm">${t.name}</div><div class="ln">${t.link}</div></div></div>`).join('');
