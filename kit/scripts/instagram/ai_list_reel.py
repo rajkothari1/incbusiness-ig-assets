@@ -94,8 +94,8 @@ def hook_sfx(n, at, style='shatter', seed=7):
 def build(work):
     R = json.loads((work / 'list.json').read_text())
     T = R['tools']
-    if not 6 <= len(T) <= 12:
-        sys.exit('A list reel needs 6 to 12 tools (split bigger categories into parts).')
+    if not 6 <= len(T) <= 13:
+        sys.exit('A list reel needs 6 to 13 tools (split bigger categories into parts).')
     for t in T:
         if not (work / 'src' / f"{t['icon']}.png").exists():
             sys.exit(f"Missing src/{t['icon']}.png")
